@@ -35,6 +35,7 @@ public class GraphTask {
         exampleTieBreak();
         exampleGreedyNotOptimal();
         exampleBigGraph (2500, 7500);
+        exampleIsolatedBigGraph (2500);
     }
 
     /** Example 1: empty graph, the result must be an empty list. */
@@ -145,6 +146,30 @@ public class GraphTask {
         System.out.println ("Solution time: " + milliseconds + " ms");
     }
 
+    /** Example 8: big graph where all villages are isolated. This is the
+     * worst case for the number of towers (every village gets its own
+     * tower, k = n), so the greedy loop runs n times. Only the solution
+     * time is measured.
+     * @param n number of villages
+     */
+    private void exampleIsolatedBigGraph (int n) {
+        Graph g = new Graph ("Example 8: big graph of isolated villages");
+        for (int i = n; i > 0; i--) {
+            g.createVertex ("v" + i);
+        }
+        long start = System.nanoTime();
+        List<Vertex> towers = g.placeTowers();
+        long stop = System.nanoTime();
+        double milliseconds = (stop - start) / 1000000.0;
+        System.out.println();
+        System.out.println ("Example 8: big graph of isolated villages");
+        System.out.println ("Villages: " + n + ", roads: 0");
+        System.out.println ("Number of towers: " + towers.size());
+        System.out.println ("All villages guarded: "
+                + g.isEverythingGuarded (towers));
+        System.out.println ("Solution time: " + milliseconds + " ms");
+    }
+
     /** Print a small graph, solve it and print the result with checks.
      * The last printed line compares the toString() result of the graph
      * taken before and after solving. This only shows that the textual
@@ -176,7 +201,6 @@ public class GraphTask {
      * has a linked list of outgoing arcs (field first).
      */
     class Vertex {
-
         private String id;
         private Vertex next;
         private Arc first;
@@ -210,12 +234,10 @@ public class GraphTask {
         }
     }
 
-
     /** Arc represents one arrow in the graph. Two-directional edges are
      * represented by two Arc objects (for both directions).
      */
     class Arc {
-
         private String id;
         private Vertex target;
         private Arc next;
@@ -249,12 +271,10 @@ public class GraphTask {
         }
     }
 
-
     /** Graph represents the road network of villages as a linked list
      * of vertices, each vertex has its own list of outgoing arcs.
      */
     class Graph {
-
         private String id;
         private Vertex first;
         private int info = 0;
@@ -463,8 +483,11 @@ public class GraphTask {
          * an empty graph is an empty list. The graph is not changed
          * (also the info fields are not used).
          *
-         * Time complexity is O(k(n+m)), where n is the number of villages,
-         * m is the number of arcs and k is the number of chosen towers.
+         * Average time complexity is O(k(n+m)), where n is the number of
+         * villages, m is the number of arcs and k is the number of chosen
+         * towers. This assumes that the HashSet operations (add, contains)
+         * take constant time on average, O(1). In the worst case k = n
+         * (all villages isolated), which gives O(n(n+m)).
          *
          * @return villages with towers in the order of choosing
          */
@@ -549,6 +572,8 @@ public class GraphTask {
         /** Find the exact minimum number of towers by trying all subsets
          * of villages (brute force). Meant only for checking the greedy
          * result on small examples.
+         * There are 2^n possible placements and checking one placement takes
+         * O(n+m) time, so the total running time is O(2^n (n+m)).
          * @return minimum number of towers needed to guard all villages
          * @throws IllegalArgumentException if the graph has more than
          *    20 villages
